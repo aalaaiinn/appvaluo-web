@@ -171,3 +171,71 @@ test("Renovación 2026 incorpora seis aplicaciones principales y herramientas co
   assert.ok(html.includes('https://wa.me/523113396544'));
   assert.ok(!html.includes('https://appvaluo-opinion-valor-rapida-22s4mm53v.vercel.app/'));
 });
+
+
+test("El catálogo comercial conserva publicación gratuita y rutas sin cobrar ni cambiar membresías", () => {
+  const part = html.match(/<section id="precios"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(part);
+  for (const url of ["https://opinion.appvalúo.com/", "https://mapa.appvalúo.com/", "https://captura.appvalúo.com/", "https://propiedades.appvalúo.com/"]) assert.ok(part.includes(url));
+  assert.match(part, /Publica tu inmueble gratis/);
+  const properties = part.match(/<article class="feature-card"><h3>AppValúo Propiedades<\/h3>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(properties, 'Tarjeta de Propiedades ausente');
+  assert.match(properties, /Facebook, Instagram y TikTok/);
+  assert.match(properties, /según la programación de AppValúo/);
+  assert.match(properties, /No necesitas comprar publicidad/);
+  assert.match(properties, /data-lead-service="Publicación gratuita de propiedades"/);
+  assert.doesNotMatch(properties, /checkout|billing|Comprar créditos/i);
+  assert.match(part, /no genera ningún cobro/);
+  assert.match(part, /Consultar membresía/);
+  const optionMarkup = html.match(/<select name="servicio"[^>]*>[\s\S]*?<\/select>/)[0];
+  const chosen = [...part.matchAll(/data-lead-service="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(chosen.length, 6);
+  for (const service of chosen) assert.ok(optionMarkup.includes("<option>"+service+"</option>"), service);
+  assert.match(html, /paquetes-inmobiliarias\.html">Comparar paquetes desde \$6,900 MXN/);
+});
+
+test("El portal prepara el mensaje y no abre ni envía WhatsApp automáticamente", () => {
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const flow=script.slice(script.indexOf('const leadForm ='),script.indexOf('document.getElementById("year")'));
+  assert.match(flow,/services\.has\(chosen\)/);
+  assert.match(flow,/encodeURIComponent\(content\)/);
+  assert.match(flow,/Portal AppValúo · Servicios/);
+  assert.match(flow,/clearLeadPreview/);
+  assert.doesNotMatch(flow,/window\.open\(|fetch\(|localStorage|sessionStorage|innerHTML/);
+  assert.match(html,/id="leadPreview"[^>]*hidden/);
+  assert.match(html,/id="leadMessage" readonly/);
+  assert.match(html,/id="leadSend" class="btn-primary" target="_blank" rel="noopener noreferrer"/);
+});
+
+
+test("Emula la interacción: preselección, campos vacíos, preparación y limpieza de enlace", () => {
+  const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const flow=source.slice(source.indexOf('const leadForm ='),source.indexOf('document.getElementById("year")'));
+  function field(value="") {return {value,error:"",listeners:{},setCustomValidity(v){this.error=v;},addEventListener(n,fn){this.listeners[n]=fn;},focus(){}};}
+  const service=field(),name=field(),message=field(),preview={hidden:true},prepared=field(),send={href:null,removeAttribute(n){this[n]=null;}},status={textContent:""};
+  service.options=[{value:""},{value:"Membresía del Mapa Dinámico"},{value:"Publicación gratuita de propiedades"}];
+  const form={elements:{nombre:name,servicio:service,mensaje:message},listeners:{},addEventListener(n,fn){this.listeners[n]=fn;},reportValidity(){return ![name,service,message].some(n=>n.error);}};
+  const links=service.options.slice(1).map(option=>({dataset:{leadService:option.value},listeners:{},addEventListener(n,fn){this.listeners[n]=fn;}}));
+  const nodes={contactLeadForm:form,leadPreview:preview,leadMessage:prepared,leadSend:send,leadStatus:status};
+  new Function("document",flow)({getElementById:id=>nodes[id],querySelectorAll:s=>{assert.equal(s,"[data-lead-service]");return links;}});
+  links[0].listeners.click({button:0});
+  assert.equal(service.value,"Membresía del Mapa Dinámico");
+  let prevented=false;
+  const submit=()=>form.listeners.submit({preventDefault(){prevented=true;}});
+  name.value="  ";message.value="Quiero información";
+  submit();assert.ok(prevented);assert.equal(preview.hidden,true);assert.ok(name.error);
+  name.value="Prueba & QA";submit();
+  assert.equal(preview.hidden,false);
+  const link=new URL(send.href);
+  assert.equal(link.hostname,"wa.me");
+  assert.equal(link.pathname,"/523113396544");
+  assert.equal(link.searchParams.get("text"),prepared.value);
+  assert.match(prepared.value,/Prueba & QA/);
+  assert.match(prepared.value,/Membresía del Mapa Dinámico/);
+  message.value="Nuevo texto";form.listeners.input({target:message});
+  assert.equal(preview.hidden,true);assert.equal(send.href,null);
+  service.value="No válido";submit();
+  assert.equal(preview.hidden,true);assert.equal(send.href,null);
+  links[1].listeners.click({button:0});submit();
+  assert.equal(preview.hidden,false);assert.match(prepared.value,/Publicación gratuita de propiedades/);
+});

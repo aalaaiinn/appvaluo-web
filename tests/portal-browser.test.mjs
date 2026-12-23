@@ -175,3 +175,54 @@ test("Chromium móvil compacto y paisaje: sin desbordamiento, filtros accesibles
     }
   }
 });
+
+
+test("Ruta comercial: servicios, validación y vista previa de WhatsApp en PC y móvil", async () => {
+ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+  const { context, page, jsErrors } = await openPortal(viewport, viewport.width<500);
+  try {
+    const form = page.locator("#contactLeadForm");
+    const select = form.locator('[name="servicio"]');
+    const message = form.locator('[name="mensaje"]');
+    const name = form.locator('[name="nombre"]');
+    const preview = page.locator("#leadPreview");
+    const send = page.locator("#leadSend");
+    const initialPages=context.pages().length;
+    await page.locator('[data-lead-service="Membresía del Mapa Dinámico"]').click();
+    assert.equal(await select.inputValue(),"Membresía del Mapa Dinámico");
+    assert.equal(await preview.isVisible(),false);
+    await name.fill("   ");
+    await message.fill("Quiero información de la membresía.");
+    await form.locator('button[type="submit"]').click();
+    assert.equal(await preview.isVisible(),false);
+    assert.equal(await name.evaluate(n=>n.validity.valid),false);
+    await name.fill("Prueba & QA");
+    await form.locator('button[type="submit"]').click();
+    assert.equal(await preview.isVisible(),true);
+    assert.equal(context.pages().length,initialPages);
+    const messageText=await page.locator("#leadMessage").inputValue();
+    assert.match(messageText,/Prueba & QA/);
+    assert.match(messageText,/Servicio de interés: Membresía del Mapa Dinámico/);
+    assert.match(messageText,/Origen: Portal AppValúo · Servicios/);
+    const url=new URL(await send.getAttribute("href"));
+    assert.equal(url.hostname,"wa.me");
+    assert.equal(url.pathname,"/523113396544");
+    assert.equal(url.searchParams.get("text"),messageText);
+    await message.fill("Nuevo texto");
+    assert.equal(await preview.isVisible(),false);
+    assert.equal(await send.getAttribute("href"),null);
+    const freeCard=page.locator("#precios article").filter({has:page.getByRole("heading",{name:"AppValúo Propiedades",exact:true})});
+    assert.match(await freeCard.innerText(),/Publica tu inmueble gratis/);
+    assert.match(await freeCard.innerText(),/Facebook, Instagram y TikTok/);
+    assert.match(await freeCard.innerText(),/No necesitas comprar publicidad/);
+    await page.locator('[data-lead-service="Publicación gratuita de propiedades"]').click();
+    assert.equal(await select.inputValue(),"Publicación gratuita de propiedades");
+    await form.locator('button[type="submit"]').click();
+    assert.match(await page.locator("#leadMessage").inputValue(),/Publicación gratuita de propiedades/);
+    const width=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+    assert.ok(width.document<=width.viewport+2,JSON.stringify(width));
+    assert.deepEqual(jsErrors,[]);
+    await page.locator("#precios").screenshot({path:resolve(screenshots,"servicios-"+viewport.width+".png")});
+  } finally {await context.close();}
+ }
+});
