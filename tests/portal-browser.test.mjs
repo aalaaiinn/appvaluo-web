@@ -211,10 +211,14 @@ test("Ruta comercial: servicios, validación y vista previa de WhatsApp en PC y 
     await message.fill("Nuevo texto");
     assert.equal(await preview.isVisible(),false);
     assert.equal(await send.getAttribute("href"),null);
-    await page.locator('[data-lead-service="Promoción de propiedades"]').click();
-    assert.equal(await select.inputValue(),"Promoción de propiedades");
+    const freeCard=page.locator("#precios article").filter({has:page.getByRole("heading",{name:"AppValúo Propiedades",exact:true})});
+    assert.match(await freeCard.innerText(),/Publica tu inmueble gratis/);
+    assert.match(await freeCard.innerText(),/Facebook, Instagram y TikTok/);
+    assert.match(await freeCard.innerText(),/No necesitas comprar publicidad/);
+    await page.locator('[data-lead-service="Publicación gratuita de propiedades"]').click();
+    assert.equal(await select.inputValue(),"Publicación gratuita de propiedades");
     await form.locator('button[type="submit"]').click();
-    assert.match(await page.locator("#leadMessage").inputValue(),/Promoción de propiedades/);
+    assert.match(await page.locator("#leadMessage").inputValue(),/Publicación gratuita de propiedades/);
     const width=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
     assert.ok(width.document<=width.viewport+2,JSON.stringify(width));
     assert.deepEqual(jsErrors,[]);

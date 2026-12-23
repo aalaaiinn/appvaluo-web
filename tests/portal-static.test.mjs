@@ -178,6 +178,13 @@ test("El catálogo comercial conserva publicación gratuita y rutas sin cobrar n
   assert.ok(part);
   for (const url of ["https://opinion.appvalúo.com/", "https://mapa.appvalúo.com/", "https://captura.appvalúo.com/", "https://propiedades.appvalúo.com/"]) assert.ok(part.includes(url));
   assert.match(part, /Publica tu inmueble gratis/);
+  const properties = part.match(/<article class="feature-card"><h3>AppValúo Propiedades<\/h3>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(properties, 'Tarjeta de Propiedades ausente');
+  assert.match(properties, /Facebook, Instagram y TikTok/);
+  assert.match(properties, /según la programación de AppValúo/);
+  assert.match(properties, /No necesitas comprar publicidad/);
+  assert.match(properties, /data-lead-service="Publicación gratuita de propiedades"/);
+  assert.doesNotMatch(properties, /checkout|billing|Comprar créditos/i);
   assert.match(part, /no genera ningún cobro/);
   assert.match(part, /Consultar membresía/);
   const optionMarkup = html.match(/<select name="servicio"[^>]*>[\s\S]*?<\/select>/)[0];
@@ -206,7 +213,7 @@ test("Emula la interacción: preselección, campos vacíos, preparación y limpi
   const flow=source.slice(source.indexOf('const leadForm ='),source.indexOf('document.getElementById("year")'));
   function field(value="") {return {value,error:"",listeners:{},setCustomValidity(v){this.error=v;},addEventListener(n,fn){this.listeners[n]=fn;},focus(){}};}
   const service=field(),name=field(),message=field(),preview={hidden:true},prepared=field(),send={href:null,removeAttribute(n){this[n]=null;}},status={textContent:""};
-  service.options=[{value:""},{value:"Membresía del Mapa Dinámico"},{value:"Promoción de propiedades"}];
+  service.options=[{value:""},{value:"Membresía del Mapa Dinámico"},{value:"Publicación gratuita de propiedades"}];
   const form={elements:{nombre:name,servicio:service,mensaje:message},listeners:{},addEventListener(n,fn){this.listeners[n]=fn;},reportValidity(){return ![name,service,message].some(n=>n.error);}};
   const links=service.options.slice(1).map(option=>({dataset:{leadService:option.value},listeners:{},addEventListener(n,fn){this.listeners[n]=fn;}}));
   const nodes={contactLeadForm:form,leadPreview:preview,leadMessage:prepared,leadSend:send,leadStatus:status};
@@ -230,5 +237,5 @@ test("Emula la interacción: preselección, campos vacíos, preparación y limpi
   service.value="No válido";submit();
   assert.equal(preview.hidden,true);assert.equal(send.href,null);
   links[1].listeners.click({button:0});submit();
-  assert.equal(preview.hidden,false);assert.match(prepared.value,/Promoción de propiedades/);
+  assert.equal(preview.hidden,false);assert.match(prepared.value,/Publicación gratuita de propiedades/);
 });
