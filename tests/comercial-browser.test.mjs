@@ -22,7 +22,7 @@ test('planes en escritorio y móvil y compra de prueba',async t=>{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.screenshot({path:'artifacts/planes-movil.png',fullPage:true});
   await page.goto(url+'/sandbox');
-  await page.locator('#plan option').first().waitFor();
+  await page.locator('#plan option').first().waitFor({state:'attached'});
   await page.locator('#client').fill(client);await page.locator('#admin').fill(admin);
   await page.locator('#buy').click();
   await page.waitForFunction(()=>document.querySelector('#order').value.length>0);
