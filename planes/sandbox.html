@@ -1,0 +1,15 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandbox comercial | AppValúo</title><link rel="stylesheet" href="/planes/estilos.css"></head>
+<body><main class="wrap"><section class="hero"><p class="eyebrow">APPVALÚO · ENTORNO LOCAL</p><h1>Pruebas comerciales</h1><p>Simulación aislada. No se realizan pagos ni se usan cuentas reales.</p><a href="/">Ver planes</a></section>
+<div class="grid"><section class="card"><h2>Cliente de prueba</h2>
+<label>Token de cliente <input type="password" id="client" autocomplete="off"></label>
+<p><label>Plan <select id="plan"></select></label></p><button class="primary" id="buy">Crear orden de prueba</button>
+<p><button id="state">Consultar estado</button></p>
+<p><label>Servicio <select id="app"><option value="opinion">Opinión</option><option value="captura">Captura</option></select></label></p>
+<p><label>Folio de prueba <input id="folio" value="prueba-1"></label></p><button id="consume">Consumir servicio</button>
+</section><section class="card"><h2>Administrador de prueba</h2>
+<label>Token de administrador <input type="password" id="admin" autocomplete="off"></label>
+<p><label>ID de orden <input id="order"></label></p><button class="primary" id="confirm">Simular pago</button>
+<p><label>Plan <select id="edit"></select></label></p><p><label>Nuevo precio en centavos MXN <input id="cents" type="number" min="100"></label></p>
+<button id="price">Guardar precio de prueba</button><p><button id="stats">Ver ventas simuladas</button></p>
+</section></div><section class="card"><h2>Resultado</h2><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere">Sin operaciones.</pre></section>
+</main><script type="module" src="/planes/sandbox.mjs"></script></body></html>
