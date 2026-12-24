@@ -1,0 +1,46 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandbox comercial | AppValúo</title><link rel="stylesheet" href="/planes/estilos.css"></head>
+<body><main class="wrap"><section class="hero"><p class="eyebrow">APPVALÚO · ENTORNO LOCAL</p><h1>Pruebas comerciales</h1><p>Simulación aislada. No se realizan pagos ni se usan cuentas reales.</p><a href="/">Ver planes</a></section>
+<div class="grid"><section class="card"><h2>Cliente de prueba</h2>
+<label>Token de cliente <input type="password" id="client" autocomplete="off"></label>
+<p><label>Plan <select id="plan"></select></label></p><button class="primary" id="buy">Crear orden de prueba</button>
+<p><button id="state">Consultar estado</button></p>
+<div id="account-summary" class="summary" aria-live="polite">Consulta el estado para ver saldos y vigencias.</div>
+<p><label>Servicio <select id="app"><option value="opinion">Opinión</option><option value="captura">Captura</option></select></label></p>
+<p><label>Folio de prueba <input id="folio" value="prueba-1"></label></p><button id="consume">Consumir servicio</button>
+<p><label>Trámite de prueba <input id="case-id" value="tramite-1"></label></p>
+<p><label>Estado <select id="case-state"><option value="active">Activo</option><option value="closed">Cerrado</option></select></label></p>
+<button id="case">Actualizar trámite de prueba</button>
+</section><section class="card"><h2>Administrador de prueba</h2>
+<label>Token de administrador <input type="password" id="admin" autocomplete="off"></label>
+<p><label>ID de orden <input id="order"></label></p><button class="primary" id="confirm">Simular pago</button>
+<p><label>Plan <select id="edit"></select></label></p><p><label>Nuevo precio en MXN <input id="cents" type="number" min="1" step="0.01"></label></p>
+<button id="price">Guardar precio de prueba</button><p><button id="stats">Ver ventas simuladas</button></p>
+<div id="sales-summary" class="summary" aria-live="polite">Consulta las ventas para ver el resumen.</div>
+</section></div>
+<section class="card"><div class="card-head"><div><p class="mode">ADMINISTRACIÓN</p><h2>Usuarios y membresías</h2></div></div>
+<p>Consulta pruebas, pagos, precios individuales y exenciones. Usa el token de administrador.</p>
+<button class="primary" id="users">Cargar usuarios</button>
+<p><label>Buscar <input id="user-search" type="search" placeholder="Nombre o correo"></label></p>
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Usuario</th><th>Mapa</th><th>Control</th><th>Precios efectivos</th><th>Acciones</th></tr></thead><tbody id="users-body"></tbody></table></div>
+<details><summary>Crear cuenta de prueba</summary>
+<p><label>ID <input id="new-id" placeholder="usuario-prueba"></label></p>
+<p><label>Nombre <input id="new-name"></label></p>
+<p><label>Correo <input id="new-email" type="email"></label></p>
+<button id="new-user">Crear cuenta de prueba</button></details></section>
+<dialog id="user-dialog"><div class="dialog-body"><button class="close" id="close-user" aria-label="Cerrar">×</button>
+<p class="eyebrow">MEMBRESÍAS</p><h2 id="user-title"></h2>
+<p id="user-detail"></p>
+<h3>Precio individual</h3>
+<p><label>Plan <select id="personal-plan"></select></label></p>
+<p><label>Precio MXN <input id="personal-price" type="number" min="1" step="0.01"></label></p>
+<button id="save-personal" class="primary">Guardar precio</button>
+<button id="reset-personal">Restaurar precio general</button>
+<h3>Exención de pago</h3>
+<p><label>Alcance <select id="exempt-plan"><option value="mapa-mensual">Mapa</option><option value="control-basico">Control básico</option><option value="control-profesional">Control profesional</option></select></label></p>
+<p><label>Vence (opcional) <input id="exempt-until" type="datetime-local"></label></p>
+<button id="grant" class="primary">Otorgar exención</button>
+<button id="revoke">Retirar exención del alcance</button>
+<p><label>Motivo del cambio <input id="reason" maxlength="500" placeholder="Obligatorio"></label></p>
+<p id="edit-result" role="status"></p></div></dialog>
+<section class="card"><h2>Resultado</h2><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere">Sin operaciones.</pre></section>
+</main><script type="module" src="/planes/sandbox.mjs"></script></body></html>

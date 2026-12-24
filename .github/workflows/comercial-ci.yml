@@ -1,0 +1,39 @@
+name: Planes comerciales AppValúo
+on:
+  push:
+    branches: ['feat/planes-comerciales-*']
+  pull_request:
+    paths:
+      - 'planes/**'
+      - 'comercial/**'
+      - 'tests/comercial*'
+      - 'tests/sandbox-fixture.mjs'
+      - '.github/workflows/comercial-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Probar reglas y API local
+        run: node --test tests/comercial.test.mjs tests/comercial-api.test.mjs
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verificar interfaz y compra simulada
+        run: node --test tests/comercial-browser.test.mjs
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: planes-escritorio-movil
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7
