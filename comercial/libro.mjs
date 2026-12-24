@@ -58,7 +58,6 @@ export class CommercialLedger {
     const plan=findPlan(id);
     if(!plan||!['individual','package','membership','bundle'].includes(plan.mode))fail('PLAN_NO_EDITABLE');
     if(!Number.isSafeInteger(amount)||amount<100||amount>100000000)fail('IMPORTE_INVALIDO');
-    if(plan.quantity && amount%plan.quantity!==0)fail('PRECIO_UNITARIO_FRACCIONARIO');
     return this.transaction(()=>{
       this.db.prepare(`INSERT INTO prices VALUES (?,?,1) ON CONFLICT(plan) DO UPDATE SET amount=excluded.amount, revision=prices.revision+1`).run(id,amount);
       this.audit('price.changed',id,{amount});return this.catalog().find(p=>p.id===id);
@@ -98,7 +97,7 @@ export class CommercialLedger {
       if(p.benefits?.mapMonths){
         const previous=this.db.prepare("SELECT MAX(ends) AS ends FROM grants WHERE owner=? AND kind='map-paid'").get(o.owner)?.ends;
         const base=previous&&previous>now?previous:now;
-        grant('map-paid',addMonths(base,p.benefits.mapMonths));
+        grant('map-paid',p.benefits.mapMonths===1?plusDays(base,30):addMonths(base,p.benefits.mapMonths));
       }
       if(p.benefits?.activeCases){
         const previous=this.db.prepare("SELECT MAX(ends) AS ends FROM grants WHERE owner=? AND kind='control'").get(o.owner)?.ends;

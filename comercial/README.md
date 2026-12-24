@@ -23,7 +23,7 @@ Crear una orden con el token de cliente, simular su pago con el token de adminis
 
 El laboratorio guarda órdenes con una copia del precio comprado, saldos separados, períodos y movimientos de auditoría. Las transacciones SQLite hacen idempotentes las órdenes, la confirmación y el consumo por folio. Las compras de servicio conceden 30 días de Mapa desde la confirmación. Los beneficios incluidos se superponen sin sumar días. El acceso conserva la fecha más favorable. Los paquetes conceden el beneficio una sola vez al comprarse.
 
-Las membresías pagadas de Mapa extienden el período pagado vigente. Para Control, una nueva compra se programa después del período pagado existente, incluso si cambia de plan. Esta política de cambio de plan es una propuesta del laboratorio y necesita aprobación. Se simula el límite de trámites activos. El valor de usuarios se registra como límite, pero aún no existe administración de equipos en el laboratorio.
+El Mapa mensual tiene 30 días y el anual 12 meses. Las membresías pagadas de Mapa extienden el período pagado vigente. Para Control, una nueva compra se programa después del período pagado existente, incluso si cambia de plan. Esta política de cambio de plan es una propuesta del laboratorio y necesita aprobación. Se simula el límite de trámites activos. El valor de usuarios se registra como límite, pero aún no existe administración de equipos en el laboratorio.
 
 ## Integración pendiente antes de producción
 

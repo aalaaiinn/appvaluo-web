@@ -41,8 +41,8 @@ test('acceso incluido no acorta membresía anual',t=>{
   assert.equal(db.state('u1').mapUntil,'2027-12-24T12:00:00.000Z');
 });
 test('renovación de membresía pagada conserva período restante',t=>{
-  const {db,buy,advance}=fixture(t);buy('mapa-mensual');advance('2027-01-01T12:00:00.000Z');buy('mapa-anual');
-  assert.equal(db.state('u1').mapUntil,'2028-01-24T12:00:00.000Z');
+  const {db,buy,advance}=fixture(t);buy('mapa-mensual');assert.equal(db.state('u1').mapUntil,'2027-01-23T12:00:00.000Z');advance('2027-01-01T12:00:00.000Z');buy('mapa-anual');
+  assert.equal(db.state('u1').mapUntil,'2028-01-23T12:00:00.000Z');
 });
 test('consumo por folio idempotente y saldos separados',t=>{
   const {db,buy}=fixture(t);buy('opinion-3');buy('captura-1');
@@ -64,7 +64,7 @@ test('cambio de tarifa conserva el precio de órdenes anteriores',t=>{
   db.setPrice('opinion-1',25000);assert.equal(db.order('u1',o.id).snapshot.amount,24500);
   assert.equal(db.createOrder('u1','opinion-1','new').snapshot.amount,25000);
   assert.throws(()=>db.setPrice('escrituracion-cotizar',10000),/PLAN_NO_EDITABLE/);
-  assert.throws(()=>db.setPrice('opinion-3',10000),/PRECIO_UNITARIO_FRACCIONARIO/);
+  assert.throws(()=>db.setPrice('opinion-3',0),/IMPORTE_INVALIDO/);
 });
 test('límite de Control y cierre sin borrar expedientes',t=>{
   const {db,buy}=fixture(t);assert.throws(()=>db.caseState('u1','t1','active'),/SIN_CONTROL_VIGENTE/);

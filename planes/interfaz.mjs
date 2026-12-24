@@ -9,7 +9,7 @@ function show(plan,app){
   summary.append(el('p','price',money(plan.amount)),el('p','',app.description));
   if(plan.quantity)summary.append(el('p','',plan.quantity+' servicio(s). '+money(plan.unit)+' por servicio.'));
   if(plan.benefits?.mapDays)summary.append(el('p','','Incluye 30 días de Mapa desde la confirmación del pago.'));
-  if(plan.benefits?.mapMonths)summary.append(el('p','','Mapa durante '+plan.benefits.mapMonths+' mes(es).'));
+  if(plan.benefits?.mapMonths)summary.append(el('p','',plan.benefits.mapMonths===1?'Mapa durante 30 días.':'Mapa durante 12 meses.'));
   if(plan.benefits?.activeCases)summary.append(el('p','','Hasta '+plan.benefits.activeCases+' trámites activos y '+plan.benefits.users+' usuario(s).'));
   if(plan.months)summary.append(el('p','','Vigencia de '+plan.months+' mes(es).'));
   box.append(summary,el('p','','Vista de revisión. El cobro y las condiciones fiscales aún requieren aprobación.'));
