@@ -5,6 +5,8 @@ import {CommercialLedger} from '../comercial/libro.mjs';
 function fixture(t){
   let now='2026-12-24T12:00:00.000Z';
   const db=new CommercialLedger(':memory:',()=>now);
+  db.registerAccount({id:'u1',name:'Usuario Uno',email:'uno@example.test',createdAt:'2026-11-01T12:00:00.000Z'});
+  db.registerAccount({id:'u2',name:'Usuario Dos',email:'dos@example.test',createdAt:'2026-11-01T12:00:00.000Z'});
   t.after(()=>db.close());
   return {db,advance:v=>{now=v},buy:(plan,key=plan,owner='u1')=>{
     const o=db.createOrder(owner,plan,key);return db.simulatePayment(o.id);
@@ -84,4 +86,48 @@ test('planes de cotización y entradas inválidas no se pueden comprar',t=>{
   for(const id of ['propiedades-gratis','vision-cotizar','inexistente'])
     assert.throws(()=>db.createOrder('u1',id,'req'),/PLAN_NO_COMPRABLE/);
   assert.throws(()=>db.createOrder('u1','opinion-1','../bad'),/IDENTIFICADOR_INVALIDO/);
+});
+
+test('pruebas de 10 y 20 días desde el alta, sin reinicio',t=>{
+  const {db,advance}=fixture(t);
+  const first=db.registerAccount({id:'nuevo',name:'Nuevo',email:'nuevo@example.test'});
+  assert.equal(db.state('nuevo').membership.map.until,'2027-01-03T12:00:00.000Z');
+  assert.equal(db.state('nuevo').membership.control.until,'2027-01-13T12:00:00.000Z');
+  advance('2027-01-04T12:00:00.000Z');
+  assert.equal(db.registerAccount({id:'nuevo',name:'Nuevo',email:'nuevo@example.test'}).created,first.created);
+  assert.equal(db.state('nuevo').mapAccess,false);assert.ok(db.state('nuevo').control);
+  advance('2027-01-13T12:00:00.000Z');
+  assert.equal(db.state('nuevo').control,null);
+});
+test('precio individual se aplica solo al usuario y conserva órdenes anteriores',t=>{
+  const {db}=fixture(t);
+  const old=db.createOrder('u1','mapa-mensual','before');
+  db.setIndividualPrice('u1','mapa-mensual',19900,'Descuento acordado','admin');
+  assert.equal(db.createOrder('u1','mapa-mensual','after').snapshot.amount,19900);
+  assert.equal(db.createOrder('u2','mapa-mensual','other').snapshot.amount,24900);
+  assert.equal(db.order('u1',old.id).snapshot.amount,24900);
+  db.setIndividualPrice('u1','mapa-mensual',null,'Restaurar tarifa','admin');
+  assert.equal(db.createOrder('u1','mapa-mensual','restored').snapshot.amount,24900);
+  assert.throws(()=>db.setIndividualPrice('u1','opinion-1',10000,'Motivo','admin'),/PLAN_MEMBRESIA_INVALIDO/);
+});
+test('exención limitada o indefinida y revocación sin borrar pagos',t=>{
+  const {db,buy,advance}=fixture(t);buy('mapa-anual');
+  db.setExemption('u1','map','mapa-mensual',null,'Convenio','admin');
+  assert.equal(db.state('u1').mapAccess,true);assert.equal(db.state('u1').mapUntil,null);
+  assert.throws(()=>db.createOrder('u1','mapa-mensual','exento'),/MEMBRESIA_EXENTA/);
+  db.setExemption('u1','control','control-profesional','2027-01-01T12:00:00.000Z','Cortesía','admin');
+  assert.equal(db.state('u1').control.activeCases,100);
+  advance('2027-01-02T12:00:00.000Z');assert.equal(db.state('u1').control,null);
+  db.revokeExemption('u1','map','Fin de convenio','admin');
+  assert.equal(db.state('u1').mapUntil,'2027-12-24T12:00:00.000Z');
+  assert.equal(db.state('u1').membership.map.exempt,false);
+});
+test('tabla administrativa incluye cuentas sin pagos y precios por plan',t=>{
+  const {db}=fixture(t);
+  db.setIndividualPrice('u2','control-basico',15900,'Convenio','admin');
+  const rows=db.adminAccounts();assert.equal(rows.length,2);
+  const u=rows.find(x=>x.id==='u2');
+  assert.equal(u.prices.find(p=>p.id==='control-basico').effective,15900);
+  assert.equal(u.membership.control.active,false);
+  assert.throws(()=>db.setExemption('u2','map','mapa-mensual',null,'','admin'),/MOTIVO_REQUERIDO/);
 });

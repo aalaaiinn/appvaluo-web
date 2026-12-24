@@ -16,5 +16,31 @@
 <p><label>Plan <select id="edit"></select></label></p><p><label>Nuevo precio en MXN <input id="cents" type="number" min="1" step="0.01"></label></p>
 <button id="price">Guardar precio de prueba</button><p><button id="stats">Ver ventas simuladas</button></p>
 <div id="sales-summary" class="summary" aria-live="polite">Consulta las ventas para ver el resumen.</div>
-</section></div><section class="card"><h2>Resultado</h2><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere">Sin operaciones.</pre></section>
+</section></div>
+<section class="card"><div class="card-head"><div><p class="mode">ADMINISTRACIÓN</p><h2>Usuarios y membresías</h2></div></div>
+<p>Consulta pruebas, pagos, precios individuales y exenciones. Usa el token de administrador.</p>
+<button class="primary" id="users">Cargar usuarios</button>
+<p><label>Buscar <input id="user-search" type="search" placeholder="Nombre o correo"></label></p>
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Usuario</th><th>Mapa</th><th>Control</th><th>Precios efectivos</th><th>Acciones</th></tr></thead><tbody id="users-body"></tbody></table></div>
+<details><summary>Crear cuenta de prueba</summary>
+<p><label>ID <input id="new-id" placeholder="usuario-prueba"></label></p>
+<p><label>Nombre <input id="new-name"></label></p>
+<p><label>Correo <input id="new-email" type="email"></label></p>
+<button id="new-user">Crear cuenta de prueba</button></details></section>
+<dialog id="user-dialog"><div class="dialog-body"><button class="close" id="close-user" aria-label="Cerrar">×</button>
+<p class="eyebrow">MEMBRESÍAS</p><h2 id="user-title"></h2>
+<p id="user-detail"></p>
+<h3>Precio individual</h3>
+<p><label>Plan <select id="personal-plan"></select></label></p>
+<p><label>Precio MXN <input id="personal-price" type="number" min="1" step="0.01"></label></p>
+<button id="save-personal" class="primary">Guardar precio</button>
+<button id="reset-personal">Restaurar precio general</button>
+<h3>Exención de pago</h3>
+<p><label>Alcance <select id="exempt-plan"><option value="mapa-mensual">Mapa</option><option value="control-basico">Control básico</option><option value="control-profesional">Control profesional</option></select></label></p>
+<p><label>Vence (opcional) <input id="exempt-until" type="datetime-local"></label></p>
+<button id="grant" class="primary">Otorgar exención</button>
+<button id="revoke">Retirar exención del alcance</button>
+<p><label>Motivo del cambio <input id="reason" maxlength="500" placeholder="Obligatorio"></label></p>
+<p id="edit-result" role="status"></p></div></dialog>
+<section class="card"><h2>Resultado</h2><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere">Sin operaciones.</pre></section>
 </main><script type="module" src="/planes/sandbox.mjs"></script></body></html>

@@ -11,6 +11,11 @@ const port=Number(process.env.PORT||4174);
 const ledger=new CommercialLedger(process.env.SANDBOX_DB||':memory:');
 const tokens={client:randomBytes(32).toString('hex'),admin:randomBytes(32).toString('hex')};
 const owner='sandbox-client';
+// Synthetic accounts only. A production identity adapter must supply the
+// original registration timestamp and stable account identifier.
+ledger.registerAccount({id:owner,name:'Cliente de prueba',email:'cliente@example.test'});
+ledger.registerAccount({id:'sandbox-gestor',name:'Gestor de prueba',email:'gestor@example.test',
+  createdAt:new Date(Date.now()-25*86400000).toISOString()});
 function role(req){
   const candidate=Buffer.from(String(req.headers.authorization||'').replace(/^Bearer /,''));
   for(const [key,value] of Object.entries(tokens)){
@@ -51,6 +56,7 @@ const server=http.createServer(async(req,res)=>{
     const r=role(req);if(!r)return send(401,{error:'SESION_REQUERIDA'});
     if(req.method==='GET'&&p==='/__sandbox/api/estado'&&r==='client')return send(200,ledger.state(owner));
     if(req.method==='GET'&&p==='/__sandbox/api/resumen'&&r==='admin')return send(200,ledger.stats());
+    if(req.method==='GET'&&p==='/__sandbox/api/usuarios'&&r==='admin')return send(200,ledger.adminAccounts());
     if(req.method==='POST'){
       const data=await body(req);
       if(r==='client'){
@@ -60,6 +66,10 @@ const server=http.createServer(async(req,res)=>{
         if(p==='/__sandbox/api/tramite')return send(200,ledger.caseState(owner,data.id,data.state));
       }
       if(r==='admin'){
+        if(p==='/__sandbox/api/cuentas')return send(201,ledger.registerAccount(data));
+        if(p==='/__sandbox/api/precio-individual')return send(200,ledger.setIndividualPrice(data.owner,data.plan,data.amount,data.reason,'sandbox-admin'));
+        if(p==='/__sandbox/api/exencion')return send(200,ledger.setExemption(data.owner,data.scope,data.plan,data.until??null,data.reason,'sandbox-admin'));
+        if(p==='/__sandbox/api/retirar-exencion')return send(200,ledger.revokeExemption(data.owner,data.scope,data.reason,'sandbox-admin'));
         if(p==='/__sandbox/api/simular-pago')return send(200,ledger.simulatePayment(data.id));
         if(p==='/__sandbox/api/precio')return send(200,ledger.setPrice(data.plan,data.cents));
       }
