@@ -4,12 +4,17 @@
 <label>Token de cliente <input type="password" id="client" autocomplete="off"></label>
 <p><label>Plan <select id="plan"></select></label></p><button class="primary" id="buy">Crear orden de prueba</button>
 <p><button id="state">Consultar estado</button></p>
+<div id="account-summary" class="summary" aria-live="polite">Consulta el estado para ver saldos y vigencias.</div>
 <p><label>Servicio <select id="app"><option value="opinion">Opinión</option><option value="captura">Captura</option></select></label></p>
 <p><label>Folio de prueba <input id="folio" value="prueba-1"></label></p><button id="consume">Consumir servicio</button>
+<p><label>Trámite de prueba <input id="case-id" value="tramite-1"></label></p>
+<p><label>Estado <select id="case-state"><option value="active">Activo</option><option value="closed">Cerrado</option></select></label></p>
+<button id="case">Actualizar trámite de prueba</button>
 </section><section class="card"><h2>Administrador de prueba</h2>
 <label>Token de administrador <input type="password" id="admin" autocomplete="off"></label>
 <p><label>ID de orden <input id="order"></label></p><button class="primary" id="confirm">Simular pago</button>
-<p><label>Plan <select id="edit"></select></label></p><p><label>Nuevo precio en centavos MXN <input id="cents" type="number" min="100"></label></p>
+<p><label>Plan <select id="edit"></select></label></p><p><label>Nuevo precio en MXN <input id="cents" type="number" min="1" step="0.01"></label></p>
 <button id="price">Guardar precio de prueba</button><p><button id="stats">Ver ventas simuladas</button></p>
+<div id="sales-summary" class="summary" aria-live="polite">Consulta las ventas para ver el resumen.</div>
 </section></div><section class="card"><h2>Resultado</h2><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere">Sin operaciones.</pre></section>
 </main><script type="module" src="/planes/sandbox.mjs"></script></body></html>
